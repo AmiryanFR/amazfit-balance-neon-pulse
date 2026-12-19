@@ -2,7 +2,7 @@ name: Build Amazfit Balance Watch Face
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, build-watchface ]
     paths-ignore:
       - 'dist/**'
   workflow_dispatch:
