@@ -1,0 +1,54 @@
+name: Build Amazfit Balance Watch Face
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'dist/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Zeus CLI
+        run: npm install -g @zeppos/zeus-cli
+
+      - name: Build Amazfit Balance watch face
+        run: |
+          zeus --version
+          zeus build --target "Amazfit Balance" </dev/null
+          ls -la dist/
+
+      - name: Extract compiled .zpk from .zab
+        run: |
+          set -e
+          ZAB_FILE=$(find dist -maxdepth 1 -name '*.zab' | head -n 1)
+          echo "Found ZAB: $ZAB_FILE"
+          mkdir -p /tmp/zab_unpack
+          unzip -o "$ZAB_FILE" -d /tmp/zab_unpack
+          ls -la /tmp/zab_unpack
+          ZPK_FILE=$(find /tmp/zab_unpack -name '*.zpk' | head -n 1)
+          echo "Found ZPK: $ZPK_FILE"
+          cp "$ZPK_FILE" dist/neon-pulse.zpk
+          cp "$ZAB_FILE" dist/neon-pulse.zab
+          ls -la dist/neon-pulse.zpk dist/neon-pulse.zab
+
+      - name: Commit compiled .zpk and .zab
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f dist/neon-pulse.zpk dist/neon-pulse.zab
+          git diff --staged --quiet || git commit -m "Build compiled neon-pulse.zpk for Amazfit Balance [skip ci]"
+          git push

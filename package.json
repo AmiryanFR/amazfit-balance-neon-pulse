@@ -1,0 +1,10 @@
+{
+  "name": "amazfit-balance-neon-pulse",
+  "version": "1.0.0",
+  "description": "Minimalist AMOLED Black & Sport Neon watch face for Amazfit Balance (Zepp OS 3.0, 480x480)",
+  "scripts": {
+    "assets": "python3 tools/generate_assets.py",
+    "build": "zeus build --target \"Amazfit Balance\"",
+    "preview": "zeus preview --target \"Amazfit Balance\""
+  }
+}
