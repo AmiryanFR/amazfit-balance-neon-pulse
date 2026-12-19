@@ -45,10 +45,17 @@ jobs:
           cp "$ZAB_FILE" dist/neon-pulse.zab
           ls -la dist/neon-pulse.zpk dist/neon-pulse.zab
 
-      - name: Commit compiled .zpk and .zab
+      - name: Generate Zepp Developer Mode QR code
+        run: |
+          ZPK_URL="zpkd1://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/dist/neon-pulse.zpk"
+          echo "QR Payload: $ZPK_URL"
+          npx --yes qrcode -o dist/neon-pulse-qr.png -w 440 -m 4 --error-correction-level M "$ZPK_URL"
+          ls -la dist/neon-pulse-qr.png
+
+      - name: Commit compiled .zpk, .zab and QR code
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f dist/neon-pulse.zpk dist/neon-pulse.zab
-          git diff --staged --quiet || git commit -m "Build compiled neon-pulse.zpk for Amazfit Balance [skip ci]"
+          git add -f dist/neon-pulse.zpk dist/neon-pulse.zab dist/neon-pulse-qr.png
+          git diff --staged --quiet || git commit -m "Build compiled neon-pulse.zpk and QR code for Amazfit Balance [skip ci]"
           git push
